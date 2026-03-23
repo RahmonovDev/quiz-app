@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Ilovasi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section class="quiz-card" aria-live="polite">
+      <header class="card-header">
+        <h1>Quiz</h1>
+        <p>Avval JSON fayl yuklang, keyin quizni boshlang.</p>
+      </header>
+
+      <!-- Upload + Start Screen -->
+      <section id="startScreen" class="screen active">
+
+        <label class="upload-area" for="jsonFileInput">
+          <input id="jsonFileInput" type="file" accept="application/json,.json" />
+          <span class="upload-title">Quiz JSON Faylini Yuklang</span>
+          <span class="upload-subtitle">Fayl tanlash uchun bosing</span>
+        </label>
+
+        <p id="fileStatus" class="status-text" role="status" aria-live="polite">Fayl tanlanmagan</p>
+        <p id="errorMessage" class="error-text" role="alert"></p>
+
+        <button id="startBtn" class="primary-btn" disabled>Quizni Boshlash</button>
+      </section>
+
+      <!-- Quiz Screen -->
+      <section id="quizScreen" class="screen" aria-hidden="true">
+        <div class="quiz-topbar">
+          <div id="progressText" class="progress-text">0/0</div>
+          <div id="timer" class="timer" aria-label="Qolgan vaqt">30s</div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+
+        <h2 id="questionText" class="question-text"></h2>
+        <p id="questionHint" class="hint-text" role="status" aria-live="polite">Davom etish uchun bitta javobni tanlang.</p>
+        <div id="optionsContainer" class="options-grid"></div>
+
+        <div class="action-row">
+          <button id="nextBtn" class="secondary-btn hidden">Keyingi</button>
+          <button id="stopBtn" class="danger-btn">Yakunlash</button>
+        </div>
+      </section>
+
+      <!-- Result Screen -->
+      <section id="resultScreen" class="screen" aria-hidden="true">
+        <h2 class="result-title">Quiz</h2>
+        <p class="hint-text">Ajoyib. Quyida natijangizni ko'ring.</p>
+
+        <div class="result-grid">
+          <article class="result-item correct">
+            <h3>To'g'ri Javoblar</h3>
+            <p id="correctCount">0</p>
+          </article>
+
+          <article class="result-item wrong">
+            <h3>Xato Javoblar</h3>
+            <p id="wrongCount">0</p>
+          </article>
+
+          <article class="result-item total">
+            <h3>Javob Berilgan</h3>
+            <p id="answeredCount">0 / 0</p>
+          </article>
+        </div>
+
+        <button id="restartBtn" class="primary-btn">Boshiga Qaytish</button>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
