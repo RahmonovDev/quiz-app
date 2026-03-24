@@ -383,3 +383,29 @@ button:focus-visible,
     flex: 1;
   }
 }
+
+.parts-title {
+  font-weight: 700;
+  margin-bottom: 12px;
+  color: var(--ink-soft);
+}
+
+.parts-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.part-btn {
+  background: var(--neutral);
+  color: var(--text);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.part-btn:hover {
+  background: #cdd8e4;
+}

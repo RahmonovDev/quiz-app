@@ -2,6 +2,8 @@ const jsonFileInput = document.getElementById("jsonFileInput");
 const fileStatus = document.getElementById("fileStatus");
 const errorMessage = document.getElementById("errorMessage");
 const startBtn = document.getElementById("startBtn");
+const partSelectionContainer = document.getElementById("partSelectionContainer");
+const partButtons = document.getElementById("partButtons");
 
 const startScreen = document.getElementById("startScreen");
 const quizScreen = document.getElementById("quizScreen");
@@ -22,7 +24,9 @@ const wrongCountEl = document.getElementById("wrongCount");
 const answeredCountEl = document.getElementById("answeredCount");
 
 const QUESTION_TIME_SECONDS = 30;
+const QUESTIONS_PER_PART = 25;
 
+let fullQuizData = [];
 let quizData = [];
 let currentQuestionIndex = 0;
 let timeLeft = QUESTION_TIME_SECONDS;
@@ -31,7 +35,6 @@ let questionResults = [];
 let currentQuestionLocked = false;
 
 jsonFileInput.addEventListener("change", handleFileUpload);
-startBtn.addEventListener("click", startQuiz);
 nextBtn.addEventListener("click", handleNextQuestion);
 stopBtn.addEventListener("click", stopQuizNow);
 restartBtn.addEventListener("click", resetToStartScreen);
@@ -41,7 +44,9 @@ function handleFileUpload(event) {
 
   clearError();
   startBtn.disabled = true;
-  quizData = [];
+  partSelectionContainer.classList.add("hidden");
+  partButtons.innerHTML = "";
+  fullQuizData = [];
 
   if (!file) {
     fileStatus.textContent = "Fayl tanlanmagan";
@@ -56,15 +61,14 @@ function handleFileUpload(event) {
   reader.onload = function (loadEvent) {
     try {
       const parsedData = JSON.parse(loadEvent.target.result);
-      quizData = normalizeQuizData(parsedData);
-      fileStatus.textContent = `${file.name} faylidan ${quizData.length} ta savol yuklandi`;
+      fullQuizData = normalizeQuizData(parsedData);
+      fileStatus.textContent = `${file.name} faylidan ${fullQuizData.length} ta savol yuklandi`;
       fileStatus.classList.add("is-success");
-      startBtn.disabled = false;
+      createPartSelectionUI();
     } catch (error) {
       showError(error.message);
       fileStatus.textContent = "Quiz faylini yuklab bo'lmadi";
       fileStatus.classList.remove("is-success");
-      startBtn.disabled = true;
     }
   };
 
@@ -72,10 +76,35 @@ function handleFileUpload(event) {
     showError("Faylni o'qib bo'lmadi. Iltimos, boshqa JSON faylni urinib ko'ring.");
     fileStatus.textContent = "Faylni o'qishda xatolik";
     fileStatus.classList.remove("is-success");
-    startBtn.disabled = true;
   };
 
   reader.readAsText(file);
+}
+
+function createPartSelectionUI() {
+  partButtons.innerHTML = "";
+  const numberOfParts = Math.ceil(fullQuizData.length / QUESTIONS_PER_PART);
+
+  if (numberOfParts > 1) {
+    for (let i = 0; i < numberOfParts; i++) {
+      const partButton = document.createElement("button");
+      partButton.className = "part-btn";
+      partButton.textContent = `Bo'lim ${i + 1}`;
+      partButton.addEventListener("click", () => {
+        const start = i * QUESTIONS_PER_PART;
+        const end = start + QUESTIONS_PER_PART;
+        const partQuestions = fullQuizData.slice(start, end);
+        startQuiz(partQuestions);
+      });
+      partButtons.appendChild(partButton);
+    }
+    partSelectionContainer.classList.remove("hidden");
+  } else {
+    // If there's only one part, just show the start button
+    startBtn.classList.remove("hidden");
+    startBtn.disabled = false;
+    startBtn.addEventListener("click", () => startQuiz(fullQuizData));
+  }
 }
 
 function normalizeQuizData(data) {
@@ -145,16 +174,15 @@ function normalizeQuizData(data) {
   return normalized;
 }
 
-function startQuiz() {
-  if (quizData.length === 0) {
+function startQuiz(questions) {
+  if (questions.length === 0) {
     showError("Iltimos, avval to'g'ri JSON fayl yuklang.");
     return;
   }
 
   clearError();
 
-  // Shuffle once at quiz start so each question appears only once in random order.
-  quizData = shuffleArray([...quizData]);
+  quizData = shuffleArray([...questions]);
   currentQuestionIndex = 0;
   questionResults = new Array(quizData.length).fill(null);
 
@@ -222,6 +250,29 @@ function handleOptionSelect(selectedButton, selectedText, correctAnswer) {
   nextBtn.classList.remove("hidden");
 }
 
+function handleTimeUp() {
+  if (currentQuestionLocked) {
+    return;
+  }
+  currentQuestionLocked = true;
+  stopTimer();
+
+  const correctAnswer = quizData[currentQuestionIndex].answer;
+  const allOptionButtons = optionsContainer.querySelectorAll(".option-btn");
+
+  allOptionButtons.forEach((button) => {
+    button.disabled = true;
+    if (button.textContent === correctAnswer) {
+      button.classList.add("correct");
+    }
+  });
+
+  questionResults[currentQuestionIndex] = "wrong";
+  questionHint.textContent = "Vaqt tugadi. To'g'ri javob ko'rsatildi. Davom etish uchun keyingi tugmasini bosing.";
+
+  nextBtn.classList.remove("hidden");
+}
+
 function handleNextQuestion() {
   finalizeCurrentQuestion();
   goToNextQuestionOrFinish();
@@ -258,9 +309,7 @@ function resetQuestionTimer() {
     updateTimerUI();
 
     if (timeLeft <= 0) {
-      stopTimer();
-      finalizeCurrentQuestion();
-      goToNextQuestionOrFinish();
+      handleTimeUp();
     }
   }, 1000);
 }

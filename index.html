@@ -26,7 +26,12 @@
         <p id="fileStatus" class="status-text" role="status" aria-live="polite">Fayl tanlanmagan</p>
         <p id="errorMessage" class="error-text" role="alert"></p>
 
-        <button id="startBtn" class="primary-btn" disabled>Quizni Boshlash</button>
+        <div id="partSelectionContainer" class="hidden">
+          <p class="parts-title">Bo'limni tanlang:</p>
+          <div id="partButtons" class="parts-grid"></div>
+        </div>
+
+        <button id="startBtn" class="primary-btn hidden" disabled>Quizni Boshlash</button>
       </section>
 
       <!-- Quiz Screen -->
